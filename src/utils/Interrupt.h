@@ -50,7 +50,11 @@ class BlockingSection {
    public:
    explicit BlockingSection(IRQn_Type IRQn);
 
-   virtual ~BlockingSection();
+   // Not virtual: a virtual destructor adds a vtable and a deleting destructor, which pull in operator delete.
+   ~BlockingSection();
+
+   BlockingSection(const BlockingSection &) = delete;
+   BlockingSection &operator=(const BlockingSection &) = delete;
 };
 
 // Inline, so that a build without LTO has no function call in each critical section.
