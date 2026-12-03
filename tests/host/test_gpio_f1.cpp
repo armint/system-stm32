@@ -268,18 +268,19 @@ void testDirectionSwitchReservedLimit() {
 
 } // namespace
 
-// Host stand-in for utils/Interrupt.cpp: counts the critical sections.
-namespace Interrupt {
-CriticalSection::CriticalSection()
-   : _state(0) {
+// Host stand-ins for the PRIMASK functions: count the critical sections.
+uint32_t __get_PRIMASK() {
+   return 0;
+}
+
+void __disable_irq() {
    ++criticalSections;
    ++criticalDepth;
 }
 
-CriticalSection::~CriticalSection() {
+void __set_PRIMASK(uint32_t) {
    --criticalDepth;
 }
-} // namespace Interrupt
 
 int main() {
    testPinConfig();
