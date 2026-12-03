@@ -91,7 +91,7 @@ For all options, see [Building and using system-stm32](docs/building.md).
 | `src/peripherals/` | Drivers that more than one family shares. They can use `#if defined(<register bit>)` for small differences in a peripheral. |
 | `src/peripherals/usbfs/` | The shared USB full-speed device core. |
 | `src/families/stm32<family>/` | Family-specific drivers and the vector table. CMake adds only the directory of the active family to the include path. Thus `#include "Adc.h"` gives the correct driver. |
-| `src/bare-metal/` | The runtime start and the default exception handlers. `SYSTEM_STM32_EXCLUDE_STARTUP=ON` removes them for an RTOS. |
+| `src/bare-metal/` | The runtime start and the default exception handlers. `SYSTEM_STM32_EXCLUDE_STARTUP=ON` removes them for an RTOS. `SYSTEM_STM32_FAULT_DUMP=OFF` removes the stack dump from the fault handlers. |
 | `src/cmsis-plus/` | Cortex-M exception-handler declarations. |
 | `src/delaybusywait*.cpp` | The delay functions. |
 | `src/startup-hooks.h`, `src/initialize-hardware.cpp` | The hardware start-up hooks. The build always compiles them. |

@@ -115,6 +115,7 @@ the plain variable, and the build uses the defaults (STM32L0).
 | `STM32_FAMILY` | `STM32L0` | The family: `STM32L0`, `STM32C0`, `STM32G0`, `STM32WL`, `STM32F1` or `STM32H5`. It selects the CMSIS packages and `src/families/<family>/`. |
 | `STM32_DEVICE` | `STM32L073xx` | The CMSIS device define, for example `STM32WLE5xx` or `STM32H533xx`. Use `STM32F103xB` for STM32F103x8 and STM32F103xB. CMSIS has no separate define for the 64 KB part. |
 | `SYSTEM_STM32_EXCLUDE_STARTUP` | `OFF` | Do not compile `src/bare-metal/`. Use it with an RTOS that supplies its own start-up. See [Bare-metal start-up and an external RTOS](startup-and-rtos.md). |
+| `SYSTEM_STM32_FAULT_DUMP` | `ON` | Print the stack frame in the fault handlers with `trace_printf()`. `OFF` removes the dump and saves flash. The handlers still stop the core. |
 | `SYSTEM_STM32_HSE_VALUE` | empty | The HSE crystal frequency in Hz, for example `12000000`. See below. |
 | `SYSTEM_STM32_BUILD_TEST_IMAGE` | `OFF` | Build the test image of the family. Only for `STM32F1` and `STM32H5`. See [Tests and CI](testing.md). |
 
