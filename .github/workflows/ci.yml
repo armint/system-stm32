@@ -109,6 +109,37 @@ jobs:
             -D SYSTEM_STM32_EXCLUDE_STARTUP=ON
           cmake --build build --target system-stm32 -j$(nproc)
 
+  # Builds with SYSTEM_STM32_FAULT_DUMP=OFF, one family for ARMv7-M and one for ARMv6-M. The fault
+  # handlers must not link the stack dump.
+  build-fault-dump-off:
+    runs-on: ubuntu-latest
+    container: ghcr.io/armint/firmware-build-image:v1.15.0
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { family: STM32F1, device: STM32F103xB }
+          - { family: STM32G0, device: STM32G071xx }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: |
+          cmake -B build -G "Unix Makefiles" \
+            -D CMAKE_TOOLCHAIN_FILE=cmake/gcc_arm.cmake \
+            -D GCC_TOOLCHAIN_PREFIX=$GCC_TOOLCHAIN_PREFIX \
+            -D CMAKE_BUILD_TYPE=Release \
+            -D STM32_FAMILY=${{ matrix.target.family }} \
+            -D STM32_DEVICE=${{ matrix.target.device }} \
+            -D SYSTEM_STM32_FAULT_DUMP=OFF
+          cmake --build build --target system-stm32 -j$(nproc)
+          obj=build/CMakeFiles/system-stm32.dir/src/bare-metal/exception-handlers.c.obj
+          test -f ${obj} || { echo "exception-handlers.c was not built"; exit 1; }
+          if $GCC_TOOLCHAIN_PREFIX/bin/arm-none-eabi-nm ${obj} | grep -q dump_exception_stack; then
+            echo "dump_exception_stack is still linked with SYSTEM_STM32_FAULT_DUMP=OFF"; exit 1
+          fi
+
   # Links the STM32F1 test image (tests/stm32f1) for both memory scripts, and once with the --defsym
   # parameters of the linker scripts.
   build-f1-test-image:
