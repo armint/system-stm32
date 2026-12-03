@@ -53,11 +53,21 @@ class BlockingSection {
    virtual ~BlockingSection();
 };
 
+// Inline, so that a build without LTO has no function call in each critical section.
 class CriticalSection {
    uint32_t _state;
 
    public:
-   CriticalSection();
-   ~CriticalSection();
+   CriticalSection()
+      : _state(__get_PRIMASK()) {
+      __disable_irq();
+   }
+
+   ~CriticalSection() {
+      __set_PRIMASK(_state);
+   }
+
+   CriticalSection(const CriticalSection &) = delete;
+   CriticalSection &operator=(const CriticalSection &) = delete;
 };
 } // namespace Interrupt

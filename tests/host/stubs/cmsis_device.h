@@ -33,6 +33,12 @@ inline void NVIC_DisableIRQ(IRQn_Type) {
 inline void NVIC_ClearPendingIRQ(IRQn_Type) {
 }
 
+// PRIMASK, for the critical section of utils/Interrupt.h. A test that runs a
+// critical section defines them.
+uint32_t __get_PRIMASK();
+void __set_PRIMASK(uint32_t primask);
+void __disable_irq();
+
 // USB device peripheral. The registers and the packet memory are plain host
 // memory (defined by the USB test), so the toggle and rc_w0 bits of the
 // hardware are not modelled.

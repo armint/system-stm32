@@ -99,16 +99,4 @@ BlockingSection::~BlockingSection() {
       NVIC_EnableIRQ(static_cast<IRQn_Type>(irqn));
    }
 }
-
-CriticalSection::CriticalSection()
-   // Read the current PRIMASK, to be later restored
-   : _state(__get_PRIMASK()) {
-   // Disable all interrupts
-   __disable_irq();
-}
-
-CriticalSection::~CriticalSection() {
-   // Restore PRIMASK to the saved value
-   __set_PRIMASK(_state);
-}
 }; // namespace Interrupt

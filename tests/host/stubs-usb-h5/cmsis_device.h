@@ -17,6 +17,12 @@ inline void NVIC_DisableIRQ(IRQn_Type) {
 inline void NVIC_ClearPendingIRQ(IRQn_Type) {
 }
 
+// PRIMASK, for the critical section of utils/Interrupt.h. A test that runs a
+// critical section defines them.
+uint32_t __get_PRIMASK();
+void __set_PRIMASK(uint32_t primask);
+void __disable_irq();
+
 struct PWR_TypeDef {
    volatile uint32_t USBSCR;
    volatile uint32_t VMSR;
