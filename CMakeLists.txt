@@ -259,6 +259,15 @@ file(GLOB PROJECT_INCLUDE_DIRS
 
 add_library(system-stm32 OBJECT ${PROJECT_SOURCES} ${STM32_SOURCES})
 
+# The fault handlers print the stack frame with trace_printf(). OFF removes that
+# output, and the dump_exception_stack() symbol, to save flash. The handlers
+# still stop the core.
+option(SYSTEM_STM32_FAULT_DUMP
+    "Print the stack frame in the fault handlers (src/bare-metal/exception-handlers.c)" ON)
+if(SYSTEM_STM32_FAULT_DUMP)
+    target_compile_definitions(system-stm32 PRIVATE SYSTEM_STM32_FAULT_DUMP)
+endif()
+
 # Select device and family macros for CMSIS headers so sources compile
 target_compile_definitions(system-stm32 PUBLIC ${STM32_FAMILY} ${STM32_DEVICE})
 

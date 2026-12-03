@@ -104,6 +104,8 @@ void __attribute__((section(".after_vectors"), weak)) NMI_Handler(void) {
 // 3. Optionally clear BFARVALID or MMARVALID.
 // (See Joseph Yiu's book).
 
+#if defined(SYSTEM_STM32_FAULT_DUMP)
+
 void dump_exception_stack(exception_stack_frame_t *frame, uint32_t cfsr, uint32_t mmfar, uint32_t bfar, uint32_t lr) {
    trace_printf("Stack frame:\n");
    trace_printf(" R0   = %08X\n", frame->r0);
@@ -130,9 +132,13 @@ void dump_exception_stack(exception_stack_frame_t *frame, uint32_t cfsr, uint32_
    trace_printf(" LR/EXC_RETURN = %08X\n", lr);
 }
 
+#endif /* defined(SYSTEM_STM32_FAULT_DUMP) */
+
 #endif /* defined(__ARM_ARCH_7M__) || defined(__ARM_ARCH_7EM__) || defined(__ARM_ARCH_8M_MAIN__) */
 
 #if defined(__ARM_ARCH_6M__)
+
+#if defined(SYSTEM_STM32_FAULT_DUMP)
 
 void dump_exception_stack(exception_stack_frame_t *frame, uint32_t lr) {
    trace_printf("Stack frame:\r\n");
@@ -147,6 +153,8 @@ void dump_exception_stack(exception_stack_frame_t *frame, uint32_t lr) {
    trace_printf("Misc\r\n");
    trace_printf(" LR/EXC_RETURN = %08X\r\n", lr);
 }
+
+#endif /* defined(SYSTEM_STM32_FAULT_DUMP) */
 
 #endif /* defined(__ARM_ARCH_6M__) */
 
@@ -180,6 +188,7 @@ void __attribute__((section(".after_vectors"), weak, naked)) HardFault_Handler(v
 
 void __attribute__((section(".after_vectors"), weak, used))
 HardFault_Handler_C(exception_stack_frame_t *frame __attribute__((unused)), uint32_t lr __attribute__((unused))) {
+#if defined(SYSTEM_STM32_FAULT_DUMP)
    uint32_t mmfar = SCB->MMFAR; // MemManage Fault Address
    uint32_t bfar = SCB->BFAR;   // Bus Fault Address
    uint32_t cfsr = SCB->CFSR;   // Configurable Fault Status Registers
@@ -187,6 +196,7 @@ HardFault_Handler_C(exception_stack_frame_t *frame __attribute__((unused)), uint
 
    trace_printf("[HardFault]\n");
    dump_exception_stack(frame, cfsr, mmfar, bfar, lr);
+#endif /* defined(SYSTEM_STM32_FAULT_DUMP) */
 
 #if defined(DEBUG)
 #if defined(__ARM_ARCH_7M__) || defined(__ARM_ARCH_7EM__) || defined(__ARM_ARCH_8M_MAIN__)
@@ -246,10 +256,12 @@ HardFault_Handler_C(exception_stack_frame_t *frame __attribute__((unused)), uint
    // not accessible from the CPU (see core_cm0plus.h), so we cannot detect
    // whether a debugger is attached. With no debugger, BKPT escalates into
    // another fault and locks up the core, which would suppress this output.
+#if defined(SYSTEM_STM32_FAULT_DUMP)
    trace_flush();
    trace_printf("[CHardFault]\n");
    dump_exception_stack(frame, lr);
    trace_flush();
+#endif /* defined(SYSTEM_STM32_FAULT_DUMP) */
 
 #if defined(DEBUG)
    __BKPT(0);
@@ -301,12 +313,14 @@ void __attribute__((section(".after_vectors"), weak, naked)) BusFault_Handler(vo
 
 void __attribute__((section(".after_vectors"), weak, used))
 BusFault_Handler_C(exception_stack_frame_t *frame __attribute__((unused)), uint32_t lr __attribute__((unused))) {
+#if defined(SYSTEM_STM32_FAULT_DUMP)
    uint32_t mmfar = SCB->MMFAR; // MemManage Fault Address
    uint32_t bfar = SCB->BFAR;   // Bus Fault Address
    uint32_t cfsr = SCB->CFSR;   // Configurable Fault Status Registers
 
    trace_printf("[BusFault]\n");
    dump_exception_stack(frame, cfsr, mmfar, bfar, lr);
+#endif /* defined(SYSTEM_STM32_FAULT_DUMP) */
 
 #if defined(DEBUG)
 #if defined(__ARM_ARCH_7M__) || defined(__ARM_ARCH_7EM__) || defined(__ARM_ARCH_8M_MAIN__)
@@ -342,13 +356,9 @@ void __attribute__((section(".after_vectors"), weak, naked)) UsageFault_Handler(
 
 void __attribute__((section(".after_vectors"), weak, used))
 UsageFault_Handler_C(exception_stack_frame_t *frame __attribute__((unused)), uint32_t lr __attribute__((unused))) {
-   uint32_t mmfar = SCB->MMFAR; // MemManage Fault Address
-   uint32_t bfar = SCB->BFAR;   // Bus Fault Address
-   uint32_t cfsr = SCB->CFSR;   // Configurable Fault Status Registers
-
 #if defined(OS_DEBUG_SEMIHOSTING_FAULTS)
 
-   if((cfsr & (1UL << 16)) != 0) // UNDEFINSTR
+   if((SCB->CFSR & (1UL << 16)) != 0) // UNDEFINSTR
    {
       // For testing purposes, instead of BKPT use 'setend be'.
       if(is_semihosting(frame, AngelSWITestFaultOpCode)) {
@@ -358,8 +368,14 @@ UsageFault_Handler_C(exception_stack_frame_t *frame __attribute__((unused)), uin
 
 #endif /* defined(OS_DEBUG_SEMIHOSTING_FAULTS) */
 
+#if defined(SYSTEM_STM32_FAULT_DUMP)
+   uint32_t mmfar = SCB->MMFAR; // MemManage Fault Address
+   uint32_t bfar = SCB->BFAR;   // Bus Fault Address
+   uint32_t cfsr = SCB->CFSR;   // Configurable Fault Status Registers
+
    trace_printf("[UsageFault]\n");
    dump_exception_stack(frame, cfsr, mmfar, bfar, lr);
+#endif /* defined(SYSTEM_STM32_FAULT_DUMP) */
 
 #if defined(DEBUG)
 #if defined(__ARM_ARCH_7M__) || defined(__ARM_ARCH_7EM__) || defined(__ARM_ARCH_8M_MAIN__)
